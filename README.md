@@ -41,9 +41,9 @@ C Concepts Used
 Project Structure
 
 Inventory-Stock-System/
-│
-├── inventory.c
-└── README.md
+
+── inventory.c
+── README.md
 
 How to Compile and Run
 
