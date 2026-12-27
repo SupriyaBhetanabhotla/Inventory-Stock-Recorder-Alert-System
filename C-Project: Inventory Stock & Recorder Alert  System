@@ -1,0 +1,293 @@
+#include <stdio.h>
+#include <string.h>
+
+struct InventoryItem
+{
+    int itemId;
+    char name[35];
+    char category[20];
+    int stock;
+    int reorderLevel;
+    float price;
+};
+
+int count = 0;
+int max = 100;
+
+
+int searchItem(struct InventoryItem items[])
+{
+    int choice, id;
+    char name[35];
+
+    printf("\n1. Search by ID");
+    printf("\n2. Search by Name");
+    printf("\nEnter choice: ");
+    scanf("%d", &choice);
+
+    if (choice == 1)
+    {
+        printf("Enter Item ID: ");
+        scanf("%d", &id);
+
+        for (int i = 0; i < count; i++)
+        {
+            if (items[i].itemId == id)
+                return i;
+        }
+    }
+    else if (choice == 2)
+    {
+        printf("Enter Item Name: ");
+        scanf(" %34[^\n]", name);
+
+        for (int i = 0; i < count; i++)
+        {
+            if (strcmp(items[i].name, name) == 0)
+                return i;
+        }
+    }
+
+    printf("Item not found.\n");
+    return -1;
+}
+
+
+void addItem(struct InventoryItem items[])
+{
+    int id;
+
+    if (count >= max)
+    {
+        printf("Inventory is full.\n");
+        return;
+    }
+
+    printf("Enter Item ID: ");
+    scanf("%d", &id);
+
+    for (int i = 0; i < count; i++)
+    {
+        if (items[i].itemId == id)
+        {
+            printf("Duplicate Item ID!\n");
+            return;
+        }
+    }
+
+    items[count].itemId = id;
+
+    printf("Enter Item Name: ");
+    scanf(" %34[^\n]", items[count].name);
+
+    printf("Enter Category: ");
+    scanf(" %19[^\n]", items[count].category);
+
+    printf("Enter Stock Quantity: ");
+    scanf("%d", &items[count].stock);
+
+    printf("Enter Reorder Level: ");
+    scanf("%d", &items[count].reorderLevel);
+
+    printf("Enter Price: ");
+    scanf("%f", &items[count].price);
+
+    if (items[count].stock < 0 ||
+        items[count].reorderLevel < 0 ||
+        items[count].price < 0)
+    {
+        printf("Invalid item details.\n");
+        return;
+    }
+
+    count++;
+    printf("Item added successfully!\n");
+}
+
+
+void displayItems(struct InventoryItem items[])
+{
+    if (count == 0)
+    {
+        printf("Inventory is empty.\n");
+        return;
+    }
+
+    printf("\n--- Inventory Details ---\n");
+
+    for (int i = 0; i < count; i++)
+    {
+        printf("\nItem ID: %d\n", items[i].itemId);
+        printf("Name: %s\n", items[i].name);
+        printf("Category: %s\n", items[i].category);
+        printf("Stock: %d\n", items[i].stock);
+        printf("Reorder Level: %d\n",
+               items[i].reorderLevel);
+        printf("Price: %.2f\n", items[i].price);
+    }
+}
+
+
+void sellItem(struct InventoryItem items[])
+{
+    int index, quantity;
+
+    index = searchItem(items);
+
+    if (index == -1)
+        return;
+
+    printf("Available Stock: %d\n",
+           items[index].stock);
+
+    printf("Enter Quantity to Sell: ");
+    scanf("%d", &quantity);
+
+    if (quantity <= 0)
+    {
+        printf("Invalid quantity.\n");
+    }
+    else if (quantity > items[index].stock)
+    {
+        printf("Insufficient stock!\n");
+    }
+    else
+    {
+        items[index].stock -= quantity;
+        printf("Item sold successfully!\n");
+    }
+}
+
+
+void restockItem(struct InventoryItem items[])
+{
+    int index, quantity;
+
+    index = searchItem(items);
+
+    if (index == -1)
+        return;
+
+    printf("Enter Restock Quantity: ");
+    scanf("%d", &quantity);
+
+    if (quantity <= 0)
+    {
+        printf("Invalid quantity.\n");
+        return;
+    }
+
+    items[index].stock += quantity;
+
+    printf("Stock updated successfully!\n");
+    printf("Current Stock: %d\n",
+           items[index].stock);
+}
+
+
+void reorderReport(struct InventoryItem items[])
+{
+    int found = 0;
+    int quantity;
+
+    printf("\n--- Reorder Alert Report ---\n");
+
+    for (int i = 0; i < count; i++)
+    {
+        if (items[i].stock <= items[i].reorderLevel)
+        {
+            quantity = (items[i].reorderLevel * 2)
+                       - items[i].stock;
+
+            printf("\nItem ID: %d\n",
+                   items[i].itemId);
+            printf("Name: %s\n", items[i].name);
+            printf("Current Stock: %d\n",
+                   items[i].stock);
+            printf("Suggested Restock: %d\n",
+                   quantity);
+
+            found = 1;
+        }
+    }
+
+    if (found == 0)
+    {
+        printf("No items need reordering.\n");
+    }
+}
+
+
+void totalValue(struct InventoryItem items[])
+{
+    float total = 0;
+
+    for (int i = 0; i < count; i++)
+    {
+        total += items[i].stock * items[i].price;
+    }
+
+    printf("\nTotal Inventory Value: %.2f\n", total);
+}
+
+
+int main()
+{
+    struct InventoryItem items[max];
+    int choice;
+
+    do
+    {
+        printf("\n============================\n");
+        printf(" INVENTORY STOCK SYSTEM\n");
+        printf("============================\n");
+
+        printf("1. Add Item\n");
+        printf("2. Display Items\n");
+        printf("3. Sell Item\n");
+        printf("4. Restock Item\n");
+        printf("5. Reorder Alert Report\n");
+        printf("6. Total Inventory Value\n");
+        printf("7. Exit\n");
+
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                addItem(items);
+                break;
+
+            case 2:
+                displayItems(items);
+                break;
+
+            case 3:
+                sellItem(items);
+                break;
+
+            case 4:
+                restockItem(items);
+                break;
+
+            case 5:
+                reorderReport(items);
+                break;
+
+            case 6:
+                totalValue(items);
+                break;
+
+            case 7:
+                printf("Thank you!\n");
+                break;
+
+            default:
+                printf("Invalid Choice!\n");
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}
